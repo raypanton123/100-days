@@ -1,7 +1,6 @@
 {
   "name": "100 Days of Power",
   "short_name": "100 Days",
-  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0a0d0a",
   "theme_color": "#0a0d0a",
