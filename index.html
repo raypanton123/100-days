@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="100 Days">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>100 Days</title>
+<style>
+:root{
+  --bg:#0a0d0a; --card:#131a13; --card2:#182018; --line:#232d23; --well:#0e130e;
+  --txt:#edf2ec; --dim:#7f8d7f; --dim2:#5f6c5f;
+  --lime:#b9f227; --lime2:#86d41a; --green:#4ade80; --teal:#2dd4bf;
+  --warn:#fbbf24; --down:#f87171; --pr:#c084fc;
+  --p1:#2dd4bf; --p2:#4ade80; --p3:#b9f227; --p4:#fbbf24;
+  --grad:linear-gradient(160deg,var(--lime),var(--lime2));
+  --cardbg:linear-gradient(155deg,#1a221a,#0f140f);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 1rem calc(6.5rem + env(safe-area-inset-bottom))}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(.9rem + env(safe-area-inset-top)) 0 .4rem}
+.ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.95rem;color:var(--lime);
+  background:radial-gradient(circle at 30% 25%,#1f2a1f,#131a13);border:1.5px solid var(--lime)}
+.chips{display:flex;gap:.45rem}
+.chip{min-width:40px;height:40px;border-radius:99px;display:grid;place-items:center;padding:0 .7rem;
+  background:var(--card);border:1px solid var(--line);font-size:.95rem}
+.chip b{font-size:.8rem;color:var(--lime)}
+.chip.urge{color:var(--warn);font-weight:650;font-size:.8rem}
+.hey{color:var(--dim);font-size:.9rem;margin:.6rem 0 .05rem}
+.hero{font-size:1.9rem;font-weight:700;letter-spacing:-.035em;line-height:1.08;margin:0 0 1rem;text-transform:uppercase}
+.hero span{background:linear-gradient(95deg,var(--lime),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* creed / focus card */
+.creed{border-radius:22px;margin-bottom:1rem;padding:1.05rem 1.15rem .95rem;
+  background:radial-gradient(120% 90% at 8% 0%,rgba(185,242,39,.10),transparent 60%),linear-gradient(155deg,#1b231b,#0e130e);
+  border:1px solid var(--line)}
+.creed em{display:inline-block;font-style:normal;font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--lime)}
+.creed p{margin:.5rem 0 0;font-size:1.06rem;line-height:1.42;letter-spacing:-.012em;font-weight:500}
+.creed .cf{display:flex;align-items:center;gap:.6rem;margin-top:.8rem}
+.creed .cf s{flex:1;height:3px;border-radius:2px;background:#2b352b;text-decoration:none;overflow:hidden}
+.creed .cf s u{display:block;height:100%;background:var(--lime);border-radius:2px}
+.creed .cf b{font-size:.66rem;color:var(--dim);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.creed .cf button{border:none;background:none;color:var(--dim);font-size:1.1rem;padding:.1rem .3rem;line-height:1}
+.creed .cf button:active{color:var(--lime)}
+.creed .qt i{display:block;font-style:normal;font-size:.72rem;color:var(--dim);margin-top:.55rem}
+#deck{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+/* actions */
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.5rem}
+.act{text-align:left;background:var(--well);border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem}
+.act b{display:block;font-size:.88rem;color:var(--lime);font-weight:650}
+.act span{font-size:.7rem;color:var(--dim)}
+/* timeline */
+.tl{position:relative;padding-bottom:1.1rem}
+.trow{display:flex;gap:4px}
+.tbar{height:10px;border-radius:99px;background:#1d261d;overflow:hidden}
+.tbar i{display:block;height:100%;border-radius:99px}
+.tlab{font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;margin-top:.4rem}
+.ticks{position:absolute;left:0;right:0;top:0;height:10px;pointer-events:none}
+.tick{position:absolute;top:-4px;width:7px;height:7px;margin-left:-4px;transform:rotate(45deg);background:#3b4a3b;border:1px solid var(--bg)}
+.tick.hit{background:var(--lime)}
+.you{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 10px rgba(185,242,39,.8)}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem;margin-bottom:1rem}
+.wd{border:1px solid var(--line);border-radius:99px;padding:.5rem .1rem .42rem;text-align:center;background:var(--card)}
+.wd em{display:block;font-style:normal;font-size:.62rem;color:var(--dim);letter-spacing:.04em}
+.wd b{display:block;font-size:.95rem;font-weight:600;margin-top:.05rem}
+.wd i{display:block;width:4px;height:4px;border-radius:50%;margin:.22rem auto 0}
+.wd.hit i{background:var(--lime)}
+.wd.off b{color:#48544a}
+.wd.now{background:var(--grad);border-color:var(--lime);box-shadow:0 0 22px rgba(185,242,39,.3)}
+.wd.now em,.wd.now b{color:#0a0d0a}
+.wd.now.hit i{background:#0a0d0a}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem}
+.tile{background:var(--cardbg);border:1px solid var(--line);border-radius:18px;padding:.95rem}
+.tile.tall{grid-row:span 2;display:flex;flex-direction:column}
+.tile .big{font-size:1.75rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+.tile .cap{font-size:.75rem;color:var(--dim);margin-top:.15rem}
+.tile .grow{flex:1;display:flex;align-items:flex-end;margin-top:.7rem}
+.mini{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:100%}
+.mini s{display:block;aspect-ratio:1;border-radius:2px;background:#2b352b;text-decoration:none}
+.mini s.on{background:#dfe9dc}.mini s.hi{background:var(--lime)}
+svg.gauge{width:100%;height:62px;margin-top:.3rem;display:block}
+
+/* cards */
+.card{background:var(--cardbg);border:1px solid var(--line);border-radius:18px;padding:1rem;margin-bottom:.6rem}
+.hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;gap:.5rem}
+.hh h2{font-size:1rem;margin:0;letter-spacing:-.02em;font-weight:650}
+.hh em{font-style:normal;font-size:.76rem;color:var(--lime);white-space:nowrap}
+.lead{display:flex;gap:.8rem;align-items:center;background:var(--well);border:1px solid var(--line);border-radius:16px;padding:.8rem;cursor:pointer;width:100%;text-align:left}
+.lead .ic{width:48px;height:48px;border-radius:12px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(150deg,#243024,#141a14);border:1px solid var(--line);font-size:1.2rem}
+.lead .t1{font-size:.72rem;color:var(--lime);letter-spacing:.04em}
+.lead .t2{font-weight:650;letter-spacing:-.01em}
+.lead .t3{font-size:.74rem;color:var(--dim);margin-top:.1rem}
+.lead .go{margin-left:auto;width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--lime);color:#0a0d0a;font-weight:800}
+.note{font-size:.78rem;color:var(--dim);margin-top:.6rem;line-height:1.55}
+.note b{color:var(--txt)}
+.k{font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--lime);font-weight:600}
+
+/* reading */
+.reading{font-size:.95rem;line-height:1.65;color:#d9e2d7}
+.reading p{margin:0 0 .8rem}
+.reading h4{font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--lime);margin:1.3rem 0 .5rem;font-weight:650}
+.reading ul{margin:0 0 .8rem;padding-left:1.1rem}
+.reading li{margin-bottom:.35rem}
+.reading b{color:var(--lime);font-weight:650}
+.collapse{position:relative;max-height:190px;overflow:hidden}
+.collapse::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(transparent,#10160f)}
+.collapse.open{max-height:none}.collapse.open::after{display:none}
+
+/* inputs */
+textarea,input[type=text],input[type=date],input:not([type]){width:100%;background:var(--well);border:1px solid var(--line);color:var(--txt);
+  font:inherit;font-size:.92rem;padding:.65rem .75rem;border-radius:11px;outline:none}
+textarea{min-height:78px;resize:vertical;line-height:1.5}
+textarea:focus,input:focus{border-color:var(--lime)}
+input[type=range]{width:100%;accent-color:var(--lime)}
+.field{margin:.9rem 0}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.35rem;letter-spacing:-.01em}
+.field .hint{font-size:.74rem;color:var(--dim);margin:-.15rem 0 .45rem;line-height:1.45}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.35rem}
+.seg button,.pill{padding:.6rem .25rem;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:13px;font-size:.82rem}
+.pill{padding:.5rem .85rem;border-radius:99px}
+.seg button[aria-pressed="true"],.pill[aria-pressed="true"]{background:var(--grad);color:#0a0d0a;border-color:var(--lime);font-weight:650}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem}
+.save{width:100%;margin-top:1rem;padding:.9rem;border:none;border-radius:14px;font-weight:750;font-size:.95rem;background:var(--grad);color:#0a0d0a}
+.save.idle{background:#1c251c;color:var(--dim)}
+.save.warn{background:linear-gradient(160deg,#fbbf24,#f59e0b);color:#2a1c00}
+.ghost{padding:.55rem .85rem;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:99px;font-size:.82rem}
+.row{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.donebar{display:flex;gap:.6rem;align-items:center;padding:.75rem .9rem;border-radius:14px;background:linear-gradient(160deg,#16210f,#0f160f);border:1px solid #2a3a1a;font-weight:650;font-size:.9rem}
+.donebar svg{color:var(--lime);flex:none}
+
+/* journey grid */
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:.28rem}
+.cell{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#141b14;display:flex;align-items:center;justify-content:center;
+  font-size:.68rem;font-weight:600;color:var(--dim);position:relative;padding:0}
+.cell.done{background:var(--c);border-color:var(--c);color:#0a0d0a}
+.cell.missed{border-style:dashed;border-color:#3b4a3b}
+.cell.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--lime)}
+.cell.locked{opacity:.35}
+.cell.assess::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;transform:rotate(45deg);background:var(--c)}
+.cell.done.assess::after{background:#0a0d0a}
+.cell.build::before{content:"";position:absolute;bottom:3px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:var(--c)}
+.cell.done.build::before{background:#0a0d0a}
+.legend{display:flex;flex-wrap:wrap;gap:.75rem;font-size:.7rem;color:var(--dim);margin-top:.8rem}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:.3rem;vertical-align:-1px}
+.rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.rstat{background:var(--well);border:1px solid var(--line);border-radius:12px;padding:.55rem .6rem}
+.rstat .n{font-size:1.05rem;font-weight:700;letter-spacing:-.02em}
+.rstat .l{font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:.5rem .9rem calc(.5rem + env(safe-area-inset-bottom));
+  background:rgba(10,13,10,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem}
+nav button{padding:.6rem .2rem;background:transparent;border:none;border-radius:99px;color:var(--dim);font-size:.68rem;
+  display:flex;flex-direction:column;align-items:center;gap:.18rem}
+nav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:var(--grad);color:#0a0d0a;font-weight:650}
+
+/* breathe (styled like the rest timer) */
+.bwrap{position:relative;width:min(74vw,300px);aspect-ratio:1;margin:.4rem auto 0}
+.bwrap svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.borb{position:absolute;inset:16%;border-radius:50%;transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out;
+  background:radial-gradient(circle at 50% 40%,rgba(185,242,39,.35),rgba(185,242,39,.08) 60%,transparent 72%)}
+.bmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.bnum{font-size:3.4rem;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--lime);line-height:1}
+.blab{font-size:.76rem;letter-spacing:.24em;color:var(--dim);margin-top:.6rem;text-transform:uppercase}
+.bclock{text-align:center;color:var(--dim);font-size:.8rem;font-variant-numeric:tabular-nums;margin-top:.4rem}
+.bcue{text-align:center;font-size:.95rem;line-height:1.5;margin:.9rem auto 0;max-width:340px}
+.pats{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.pat{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.75rem}
+.pat b{display:block;font-size:.9rem}.pat span{font-size:.72rem;color:var(--dim)}
+.pat[aria-pressed="true"]{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+#ring{transition:stroke-dashoffset linear}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:80;display:none}
+.sheet.open{display:block}
+.sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-top:1px solid var(--line);
+  border-radius:22px 22px 0 0;padding:.4rem 0 calc(1.2rem + env(safe-area-inset-bottom));animation:up .22s ease-out}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:.3rem auto 0}
+.sheet h2{font-size:1.35rem;letter-spacing:-.03em;margin:.6rem 0 .4rem}
+@keyframes up{from{transform:translateY(30px)}}
+.toast{position:fixed;left:50%;bottom:calc(5.6rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c251c;border:1px solid var(--line);
+  color:var(--txt);padding:.65rem 1rem;border-radius:14px;font-weight:600;font-size:.85rem;z-index:90;display:flex;gap:.8rem;align-items:center;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast button{background:none;border:0;color:var(--lime);font-weight:750}
+.lib{width:100%;text-align:left;display:flex;align-items:center;gap:.8rem;background:var(--cardbg);border:1px solid var(--line);border-radius:16px;padding:.8rem;margin-bottom:.5rem}
+.lib .ic{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#243024,#141a14);border:1px solid var(--line)}
+.lib .ic i{width:10px;height:10px;border-radius:3px}
+.lib b{display:block;font-weight:650;letter-spacing:-.01em}.lib span{font-size:.74rem;color:var(--dim)}
+.lib .go{margin-left:auto;color:var(--dim);font-size:1.2rem}
+.entry{border-top:1px solid var(--line);padding:.75rem 0}
+.entry:first-child{border-top:none;padding-top:.1rem}
+.entry .eh{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;background:none;border:0;padding:0;width:100%;text-align:left}
+.entry .eh b{font-weight:650}.entry .eh span{font-size:.67rem;font-weight:700;letter-spacing:.03em;color:var(--c,var(--dim));white-space:nowrap}
+.entry .q{font-size:.74rem;color:var(--dim);margin-top:.45rem}
+.entry .a{font-size:.88rem;white-space:pre-wrap;margin-top:.1rem}
+@media (prefers-reduced-motion: reduce){.borb,#ring{transition-duration:0s!important}.sheet .panel{animation:none}}
+</style>
+</head>
+<body>
+<main id="app" class="wrap"></main>
+
+<nav id="tabs"><div class="in">
+  <button data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Today</button>
+  <button data-tab="journey"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Journey</button>
+  <button data-tab="breathe"><svg viewBox="0 0 24 24"><path d="M12 21c-4.4 0-8-3.6-8-8 0-3 2-5.5 4-7 .5 2.5 2 4 4 4.5C12 7 13 4.5 15 3c2.5 2.5 5 6 5 10 0 4.4-3.6 8-8 8z"/></svg>Breathe</button>
+  <button data-tab="library"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13"/></svg>Library</button>
+  <button data-tab="record"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Record</button>
+</div></nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="scrim" data-close></div><div class="panel"><div class="grab"></div><div class="wrap" id="sheetBody" style="padding-bottom:1rem"></div></div></div>
+
+<script id="book" type="application/json">/*DATA*/</script>
+<script>
+"use strict";
+/* ---------- book content: embedded locally, or loaded once from your own copy ---------- */
+const BOOK_KEY = "hdop.book";
+let BOOK = null;
+(function(){
+  const t = document.getElementById("book").textContent.trim();
+  if (t.startsWith("{")) { BOOK = JSON.parse(t); return; }
+  try { BOOK = JSON.parse(localStorage.getItem(BOOK_KEY) || "null"); } catch(e) {}
+})();
+let DAYS = BOOK ? BOOK.days : [], LIB = BOOK ? BOOK.library : null;
+
+const PHASES = [
+  {name:"The Resistance Phase", short:"Resistance", from:1, to:25, color:"var(--p1)", focus:"De-sexualising the mind and stimulation detoxing."},
+  {name:"The Balance Phase", short:"Balance", from:26, to:50, color:"var(--p2)", focus:"Redirecting your sexual energy into life projects."},
+  {name:"The Difference Phase", short:"Difference", from:51, to:75, color:"var(--p3)", focus:"Building momentum through massive action."},
+  {name:"The Power Phase", short:"Power", from:76, to:100, color:"var(--p4)", focus:"Acknowledge your new self. Move with the current."},
+];
+const phaseOf = n => PHASES.find(p => n >= p.from && n <= p.to);
+const KIND = {practice:"Workout · Meditation · Breathing", build:"Building Something New", assess:"Focus Pattern Assessment"};
+const KSHORT = {practice:"PRACTICE", build:"BUILD", assess:"ASSESSMENT"};
+const KICON = {practice:"🫁", build:"🔨", assess:"◆"};
+const TRIGGERS = ["Bored","Lonely","Anxious","Tired","Stressed","Scrolling","Late night","Alone at home","Saw something"];
+
+/* ---------- state ---------- */
+const KEY = "hdop.v1";
+const BLANK = () => ({start:null, entries:{}, urges:[], resets:[], sessions:[], checkins:[]});
+let S = load();
+function load(){ try{ return Object.assign(BLANK(), JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){ return BLANK(); } }
+const TYPES = ["Meditation","Workout","Breathing","Building"];
+const TICON = {Meditation:"🧘", Workout:"🏋️", Breathing:"🫁", Building:"🔨"};
+function typeMinutes(){
+  const m = {Meditation:0, Workout:0, Breathing:0, Building:0};
+  for (const [n,e] of Object.entries(S.entries)){
+    if (!e.done) continue;
+    const k = DAYS[n-1]?.kind;
+    if (k === "practice" && e.practice) m[e.practice] += +e.minutes || 0;
+    if (k === "build") m.Building += +e.minutes || 0;
+  }
+  S.sessions.forEach(s => m[s.type] = (m[s.type]||0) + (+s.minutes||0));
+  return m;
+}
+const hrs = mins => mins >= 60 ? (Math.round(mins/6)/10) + "h" : mins + "m";
+const checkinsToday = () => S.checkins.filter(c => iso(new Date(c.t)) === todayISO()).length;
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+const entry = n => (S.entries[n] ||= {answers:{}, steps:{}});
+
+/* ---------- dates ---------- */
+const iso = d => { const z = new Date(d); z.setMinutes(z.getMinutes()-z.getTimezoneOffset()); return z.toISOString().slice(0,10); };
+const todayISO = () => iso(new Date());
+const parseISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const daysBetween = (a,b) => Math.round((parseISO(b) - parseISO(a)) / 864e5);
+const currentDay = () => S.start ? Math.max(1, Math.min(100, daysBetween(S.start, todayISO()) + 1)) : 1;
+const finished = () => S.start && daysBetween(S.start, todayISO()) + 1 > 100;
+const dateOfDay = n => { const d = parseISO(S.start); d.setDate(d.getDate() + n - 1); return d; };
+const fmt = d => d.toLocaleDateString(undefined, {weekday:"short", day:"numeric", month:"short"});
+function streak(){ if (!S.start) return 0; const last = S.resets.length ? S.resets[S.resets.length-1].date : S.start; return Math.max(0, daysBetween(last, todayISO())); }
+const doneCount = () => Object.values(S.entries).filter(e => e.done).length;
+const totalMinutes = () => Object.values(typeMinutes()).reduce((a,b) => a + b, 0);
+
+/* ---------- utils ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg, action, fn){
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = document.createElement("div"); t.className = "toast"; t.innerHTML = `<span>${esc(msg)}</span>`;
+  if (action){ const b = document.createElement("button"); b.textContent = action; b.onclick = () => { fn(); t.remove(); }; t.append(b); }
+  document.body.append(t); setTimeout(() => t.remove(), action ? 7000 : 2600);
+}
+function renderBlocks(blocks){
+  let h = "", inList = false;
+  for (const b of blocks){
+    if (b.t === "li"){ if (!inList){ h += "<ul>"; inList = true; } h += `<li>${esc(b.x)}</li>`; continue; }
+    if (inList){ h += "</ul>"; inList = false; }
+    if (b.t === "h"){ h += `<h4>${esc(b.x)}</h4>`; continue; }
+    const m = b.x.match(/^(.{3,48}?)\s+[-–—]\s+(.*)$/);
+    h += m && !/[.!?]$/.test(m[1]) ? `<p><b>${esc(m[1])}</b> — ${esc(m[2])}</p>` : `<p>${esc(b.x)}</p>`;
+  }
+  return h + (inList ? "</ul>" : "");
+}
+const check = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg>`;
+const topbar = (right) => `<div class="top"><div class="ava">R</div><div class="chips">${right||""}</div></div>`;
+
+/* ---------- routing ---------- */
+let TAB = "today";
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(tab){ TAB = tab; stopBreath(); render(); window.scrollTo(0,0); }
+function render(){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB));
+  $("#tabs").style.display = BOOK && S.start ? "" : "none";
+  if (!BOOK) return renderLoadBook();
+  if (!S.start) return renderWelcome();
+  ({today:renderToday, journey:renderJourney, breathe:renderBreathe, library:renderLibrary, record:renderRecord})[TAB]();
+}
+
+/* ---------- load the book (hosted version ships without the book's text) ---------- */
+function renderLoadBook(){
+  $("#app").innerHTML = `${topbar()}
+    <p class="hey">One-time setup</p>
+    <h1 class="hero">Load your<br><span>book</span></h1>
+    <div class="creed"><em>Why this step</em><p>This app is public on GitHub, so the book's text isn't part of it. Load your own copy once — the <b>100-days-book.json</b> file from your vault — and it stays on this phone.</p></div>
+    <button class="save" id="pick">Choose book file</button>
+    <p class="note">On iPhone: AirDrop or save the file to Files first, then pick it here. It's stored only in this browser — no account, no upload.</p>`;
+  $("#pick").onclick = () => {
+    const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
+    i.onchange = async () => {
+      try{ const d = JSON.parse(await i.files[0].text()); if (!Array.isArray(d.days) || d.days.length !== 100) throw 0;
+        localStorage.setItem(BOOK_KEY, JSON.stringify(d)); BOOK = d; DAYS = d.days; LIB = d.library; render(); toast("Book loaded."); }
+      catch(e){ toast("That isn't the 100 Days book file."); }
+    };
+    i.click();
+  };
+}
+
+/* ---------- welcome ---------- */
+function renderWelcome(){
+  $("#app").innerHTML = `${topbar()}
+    <p class="hey">A hundred deliberate days</p>
+    <h1 class="hero">100 Days<br><span>of Power</span></h1>
+    <div class="creed"><em>The rule</em><p>Open the page. Do what it says. Close the book. Come back tomorrow.</p></div>
+    <div class="card">
+      <div class="hh"><h2>Four phases</h2><em>20–60 min a day</em></div>
+      ${PHASES.map(p => `<div class="row" style="margin:.45rem 0"><i style="width:9px;height:9px;border-radius:3px;background:${p.color}"></i><b style="font-weight:600">${p.name}</b><span class="spacer"></span><span style="font-size:.76rem;color:var(--dim)">Days ${p.from}–${p.to}</span></div>`).join("")}
+    </div>
+    <div class="card">
+      <div class="field" style="margin-top:0"><label for="startDate">When does Day 1 begin?</label><input type="date" id="startDate" value="${todayISO()}"></div>
+      <button class="save" id="begin" style="margin-top:.2rem">Begin Day 1</button>
+      <p class="note">Everything stays on this device. Future pages unlock one day at a time — you can't read ahead, on purpose.</p>
+    </div>
+    <p class="note">From the book's own disclaimer: this isn't medical or psychological advice. Check in with a health professional before starting, especially with any history of anxiety, depression or OCD.</p>
+    <button class="ghost" id="importBtn">Restore from a backup</button>`;
+  $("#begin").onclick = () => { S.start = $("#startDate").value || todayISO(); save(); TAB = "today"; render(); };
+  $("#importBtn").onclick = importBackup;
+}
+
+/* ---------- today ---------- */
+function weekStrip(n){
+  let a = Math.max(1, n - 3); let b = Math.min(100, a + 6); a = Math.max(1, b - 6);
+  let h = ""; for (let i = a; i <= b; i++){
+    const dd = dateOfDay(i), hit = S.entries[i]?.done;
+    h += `<div class="wd ${i===n?"now":""} ${i>n?"off":""} ${hit?"hit":""}"><em>${dd.toLocaleDateString(undefined,{weekday:"short"})}</em><b>${i}</b><i></i></div>`;
+  }
+  return `<div class="week">${h}</div>`;
+}
+function gauge(pct){
+  const r = 40, L = Math.PI * r;
+  return `<svg class="gauge" viewBox="0 0 100 56"><path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="#2b352b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke="var(--lime)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}"/></svg>`;
+}
+/* quote deck (quotes come from the book file, so the public repo carries none) */
+const QUOTES = () => (BOOK.quotes || []);
+let QI = null;
+function quoteCard(){
+  const Q = QUOTES(); if (!Q.length) return "";
+  if (QI === null) QI = (currentDay() * 7) % Q.length;
+  const [day, text] = Q[QI];
+  return `<div class="creed" id="deck"><div class="qt"><em>From the book</em><p>${esc(text)}</p><i>${day ? `Day ${day}` : "The 100 Days of Power"}</i></div>
+    <div class="cf"><button id="qPrev" aria-label="Previous quote">‹</button><s><u style="width:${(QI+1)/Q.length*100}%"></u></s><b>${QI+1}/${Q.length}</b><button id="qNext" aria-label="Next quote">›</button></div></div>`;
+}
+function wireDeck(){
+  const deck = $("#deck"); if (!deck) return;
+  const Q = QUOTES(), step = k => { QI = (QI + k + Q.length) % Q.length; deck.outerHTML = quoteCard(); wireDeck(); };
+  $("#qPrev").onclick = () => step(-1); $("#qNext").onclick = () => step(1);
+  let x0 = null;
+  deck.addEventListener("touchstart", ev => x0 = ev.touches[0].clientX, {passive:true});
+  deck.addEventListener("touchend", ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1); });
+}
+
+/* timeline: four phases, where you are, the assessment milestones */
+function timeline(n){
+  const segs = PHASES.map(p => {
+    const fill = Math.max(0, Math.min(1, (Math.min(n, p.to) - p.from + 1) / (p.to - p.from + 1)));
+    return `<div class="tseg" style="flex:${p.to-p.from+1}"><div class="tbar"><i style="width:${fill*100}%;background:${p.color}"></i></div><div class="tlab" style="color:${n>=p.from?"var(--txt)":"var(--dim)"}">${p.short}</div></div>`;
+  }).join("");
+  const ticks = [10,20,30,40,50,60,70,80,90,100].map(a => `<b class="tick ${S.entries[a]?.done?"hit":""}" style="left:${a}%"></b>`).join("");
+  const nextA = Math.ceil(n/10)*10;
+  return `<div class="card"><div class="hh"><h2>Timeline</h2><em>${n} in · ${100-n} to go</em></div>
+    <div class="tl"><div class="trow">${segs}</div><div class="ticks">${ticks}<span class="you" style="left:${n}%"></span></div></div>
+    <p class="note" style="margin-top:.9rem">Day ${n - phaseOf(n).from + 1} of ${phaseOf(n).to - phaseOf(n).from + 1} in ${phaseOf(n).name}. ${n % 10 === 0 ? "<b>Today is an assessment.</b>" : `Next assessment: <b>Day ${nextA}</b>, in ${nextA - n} day${nextA-n>1?"s":""}.`}</p></div>`;
+}
+
+function renderToday(){
+  const n = currentDay(), p = phaseOf(n), d = DAYS[n-1], e = entry(n), tm = typeMinutes();
+  let mini = ""; for (let i = 1; i <= 100; i++) mini += `<s class="${S.entries[i]?.done ? "on" : ""} ${i===n?"hi":""}"></s>`;
+  const ct = checkinsToday();
+  $("#app").innerHTML = `${topbar(`<button class="chip urge" id="urgeBtn">⚡ Urge</button><div class="chip" title="Day streak">🔥 <b>&nbsp;${streak()}</b></div>`)}
+    <p class="hey">${fmt(new Date())} · ${p.name}</p>
+    <h1 class="hero">Day <span>${n}</span> of 100</h1>
+    ${quoteCard()}
+    ${weekStrip(n)}
+    ${finished() ? `<div class="card"><div class="hh"><h2>The hundred days are complete</h2><em>✓</em></div><p class="note" style="margin:0">The program has ended, but the man who went through it remains. Export the record and keep the ledger.</p></div>` : ""}
+    ${missedNudge(n)}
+    <div class="card">
+      <div class="hh"><h2>Today's page</h2><em>${e.done ? "Done ✓" : esc(d.time.replace(/\.$/,""))}</em></div>
+      <button class="lead" id="openToday"><div class="ic">${KICON[d.kind]}</div><div><div class="t1">${KSHORT[d.kind]}</div><div class="t2">${esc(d.title)}</div><div class="t3">${e.done ? "Completed — tap to reread or add notes" : "Read it, do it, answer the questions"}</div></div><div class="go">›</div></button>
+      <div class="acts"><button class="act" id="ciBtn"><b>✓ Check in</b><span>${ct ? `${ct}× today` : "How are you, right now?"}</span></button><button class="act" id="sesBtn"><b>+ Log time</b><span>Meditation, workout, breathing…</span></button></div>
+    </div>
+    ${timeline(n)}
+    <div class="tiles">
+      <div class="tile tall"><div class="big">${doneCount()}</div><div class="cap">Days done of 100</div><div class="grow"><div class="mini">${mini}</div></div></div>
+      <div class="tile"><div class="big">${hrs(tm.Meditation)}</div><div class="cap">🧘 Meditated</div></div>
+      <div class="tile"><div class="big">${hrs(tm.Workout)}</div><div class="cap">🏋️ Trained</div></div>
+      <div class="tile"><div class="big">${hrs(tm.Breathing)}</div><div class="cap">🫁 Breathwork</div></div>
+      <div class="tile"><div class="big">${hrs(tm.Building)}</div><div class="cap">🔨 Building</div></div>
+      <div class="tile"><div class="big">${S.checkins.length}</div><div class="cap">Check-ins logged</div></div>
+      <div class="tile"><div class="big">${streak()}</div><div class="cap">Day streak${S.resets.length?` · ${S.resets.length} reset${S.resets.length>1?"s":""}`:""}</div>${gauge(Math.min(1, streak()/100))}</div>
+    </div>`;
+  $("#urgeBtn").onclick = openUrge;
+  $("#openToday").onclick = () => openDay(n);
+  $("#ciBtn").onclick = openCheckin;
+  $("#sesBtn").onclick = () => openSession();
+  wireDeck();
+}
+
+/* ---------- check-in ---------- */
+const MOODS = ["Calm","Clear","Driven","Restless","Flat","Anxious","Tired","Grateful"];
+function openCheckin(){
+  openSheet(`<h2>Check in</h2>
+    <p class="note" style="margin-top:0">Thirty seconds. Where are you, honestly? Check in as often as you like — the record shows the pattern.</p>
+    <div class="field"><label>Energy</label><div class="seg" id="cE">${[1,2,3,4,5].map(i=>`<button data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</div></div>
+    <div class="field"><label>Focus</label><div class="seg" id="cF">${[1,2,3,4,5].map(i=>`<button data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</div></div>
+    <div class="field"><label>Urge level</label><div class="seg" id="cU">${[0,1,2,3,4,5].map(i=>`<button data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</div></div>
+    <div class="field"><label>Mood</label><div class="pills" id="cM">${MOODS.map(m=>`<button class="pill" data-v="${m}" aria-pressed="false">${m}</button>`).join("")}</div></div>
+    <div class="field"><label for="cN">A line for the journal <span style="color:var(--dim);font-weight:400">(optional)</span></label><textarea id="cN" rows="3" placeholder="What's going on, what you're noticing…"></textarea></div>
+    <button class="save" id="cOk">Save check-in</button>`, () => {
+    const c = {t:new Date().toISOString(), day:currentDay(), moods:[]};
+    [["cE","energy"],["cF","focus"],["cU","urge"]].forEach(([id,k]) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { c[k] = +b.dataset.v; document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", x===b)); }));
+    document.querySelectorAll("#cM .pill").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); c.moods = on ? [...c.moods, b.dataset.v] : c.moods.filter(x => x !== b.dataset.v); });
+    $("#cOk").onclick = () => { c.note = $("#cN").value; S.checkins.push(c); save(); closeSheet(); render(); toast(`Checked in · ${S.checkins.length} total`); };
+  });
+}
+
+/* ---------- log a session ---------- */
+function openSession(pre){
+  const n = currentDay(), d = DAYS[n-1], e = entry(n);
+  const type = pre?.type || "Meditation", mins = pre?.minutes || 20;
+  openSheet(`<h2>Log time</h2>
+    <p class="note" style="margin-top:0">Any session, any day — extra sits, a second workout, a long walk. It all counts toward your hours.</p>
+    <div class="field"><label>What was it?</label><div class="seg" id="sT">${TYPES.map(t=>`<button data-v="${t}" aria-pressed="${t===type}">${TICON[t]}<br>${t}</button>`).join("")}</div></div>
+    <div class="field"><label for="sM">Minutes · <span id="sMv" style="color:var(--lime)">${mins}</span></label><input type="range" id="sM" min="5" max="180" step="5" value="${mins}"></div>
+    <div class="field"><label for="sN">Note <span style="color:var(--dim);font-weight:400">(optional)</span></label><input id="sN" placeholder="e.g. 20 min Lower Dantian before work"></div>
+    ${!e.done && d.kind !== "assess" ? `<label class="row" style="margin:.4rem 0 .2rem;font-size:.88rem"><input type="checkbox" id="sDay" style="width:18px;height:18px;accent-color:var(--lime)"> This was today's Day ${n} ${d.kind==="build"?"build":"practice"}</label>` : ""}
+    <button class="save" id="sOk">Log it</button>`, () => {
+    let t = type;
+    document.querySelectorAll("#sT button").forEach(b => b.onclick = () => { t = b.dataset.v; document.querySelectorAll("#sT button").forEach(x => x.setAttribute("aria-pressed", x===b)); });
+    $("#sM").oninput = () => $("#sMv").textContent = $("#sM").value;
+    $("#sOk").onclick = () => {
+      const m = +$("#sM").value, asDay = $("#sDay")?.checked;
+      if (asDay){ // goes into the day's entry instead, so it isn't counted twice
+        if (d.kind === "practice") e.practice = t === "Building" ? "Workout" : t;
+        e.minutes = m; save(); closeSheet(); render(); openDay(n); toast("Added to today — answer the questions, then complete the day."); return;
+      }
+      S.sessions.push({t:new Date().toISOString(), day:n, type:t, minutes:m, note:$("#sN").value}); save(); closeSheet(); render();
+      toast(`${m} min of ${t.toLowerCase()} logged`);
+    };
+  });
+}
+function missedNudge(n){
+  const missed = []; for (let i = Math.max(1, n-3); i < n; i++) if (!S.entries[i]?.done) missed.push(i);
+  if (!missed.length) return "";
+  return `<div class="card" style="padding:.8rem 1rem"><p class="note" style="margin:0">Day${missed.length>1?"s":""} <b>${missed.join(", ")}</b> ${missed.length>1?"are":"is"} still open. Finish ${missed.length>1?"them":"it"} late from Journey — a missed day is a gap, not a verdict.</p></div>`;
+}
+
+/* ---------- a day's page ---------- */
+function mountDay(host, n){
+  const d = DAYS[n-1], p = phaseOf(n), e = entry(n), isToday = n === currentDay();
+  const notice = d.prompts.length ? d.prompts : ["What did you notice today?"];
+  const missingNote = d.missing ? `<p style="color:var(--dim);font-style:italic">This page is missing from the book itself. The book's schedule lists Day ${n} as <b>${esc(d.title)}</b> — follow the pattern of the days around it.</p>` : "";
+  host.innerHTML = `
+    <p class="hey" style="margin-top:.2rem">${fmt(dateOfDay(n))} · ${p.name}</p>
+    <h2 style="font-size:1.9rem;font-weight:700;letter-spacing:-.035em;margin:0 0 .2rem;text-transform:uppercase">Day <span style="background:linear-gradient(95deg,var(--lime),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent">${n}</span></h2>
+    <div class="k" style="margin-bottom:.8rem">${KICON[d.kind]} ${KIND[d.kind]} · ${esc(d.time.replace(/\.$/,""))}</div>
+    <div class="card">
+      <div class="reading collapse ${e.done ? "" : "open"}" id="read${n}">${missingNote}${renderBlocks(d.body)}</div>
+      ${e.done ? `<button class="ghost" id="more${n}" style="margin-top:.5rem">Read the full page</button>` : ""}
+    </div>
+    ${d.kind==="assess" ? assessContext(n) : ""}
+    <div class="card">
+      ${e.done ? `<div class="donebar">${check}Day ${n} complete${e.doneAt ? ` · ${fmt(new Date(e.doneAt))}` : ""}</div>` : ""}
+      ${d.kind==="practice" ? `<div class="field"><label>Which practice?</label><div class="seg" id="pick">${["Workout","Meditation","Breathing"].map(x=>`<button data-v="${x}" aria-pressed="${e.practice===x}">${x}</button>`).join("")}</div></div>` : ""}
+      ${d.kind==="build" ? `<div class="field"><label for="built">What did you build?</label><div class="hint">Write, film, practise a skill, make something with your hands — anything past your comfort zone.</div><input id="built" value="${esc(e.built||"")}" placeholder="e.g. Wrote 600 words of the waste essay"></div>` : ""}
+      ${d.kind!=="assess" ? `<div class="field"><label for="min">Minutes · <span id="minv" style="color:var(--lime)">${e.minutes||30}</span></label><input type="range" id="min" min="5" max="120" step="5" value="${e.minutes||30}"></div>` : ""}
+      ${d.kind==="assess" ? d.steps.map((s,i)=>`<div class="field"><label for="s${i}">${esc(s.label)}</label><div class="hint">${esc(s.x)}</div><textarea id="s${i}" data-step="${i}" rows="4">${esc(e.steps[i]||"")}</textarea></div>`).join("") : ""}
+      <div class="k" style="margin-top:1.2rem">What to notice</div>
+      ${notice.map((q,i)=>`<div class="field"><label for="q${i}">${esc(q)}</label><textarea id="q${i}" data-q="${i}" rows="3">${esc(e.answers[i]||"")}</textarea></div>`).join("")}
+      ${e.done ? `<div class="row" style="margin-top:.6rem"><button class="ghost" id="undo">Mark not done</button><span class="spacer"></span><span class="note" style="margin:0">Notes save as you type</span></div>`
+               : `<button class="save" id="done">Complete Day ${n}</button>`}
+    </div>`;
+  const rd = $("#read"+n, host), mb = $("#more"+n, host);
+  if (mb) mb.onclick = () => { rd.classList.toggle("open"); mb.textContent = rd.classList.contains("open") ? "Collapse" : "Read the full page"; };
+  host.querySelectorAll("#pick button").forEach(c => c.onclick = () => { e.practice = c.dataset.v; save(); host.querySelectorAll("#pick button").forEach(x => x.setAttribute("aria-pressed", x===c)); });
+  const mn = $("#min", host); if (mn) mn.oninput = () => { e.minutes = +mn.value; $("#minv", host).textContent = mn.value; save(); };
+  const bt = $("#built", host); if (bt) bt.oninput = () => { e.built = bt.value; save(); };
+  host.querySelectorAll("textarea[data-q]").forEach(t => t.oninput = () => { e.answers[t.dataset.q] = t.value; save(); });
+  host.querySelectorAll("textarea[data-step]").forEach(t => t.oninput = () => { e.steps[t.dataset.step] = t.value; save(); });
+  const db = $("#done", host);
+  if (db) db.onclick = () => {
+    if (d.kind==="practice" && !e.practice){ toast("Pick which practice you did first"); return; }
+    if (d.kind!=="assess" && !e.minutes) e.minutes = 30;
+    e.done = true; e.doneAt = new Date().toISOString(); save();
+    closeSheet(); render();
+    toast(n===100 ? "Day 100. It's done." : isToday ? `Day ${n} done. Come back tomorrow.` : `Day ${n} done.`);
+  };
+  const ub = $("#undo", host); if (ub) ub.onclick = () => { e.done = false; save(); openDay(n); render(); };
+}
+
+function assessContext(n){
+  const from = n - 9, ents = []; for (let i = from; i <= n-1; i++) ents.push([i, S.entries[i]]);
+  const done = ents.filter(([,e]) => e?.done).length;
+  const prac = {}; ents.forEach(([,e]) => { if (e?.done && e.practice) prac[e.practice] = (prac[e.practice]||0)+1; });
+  const builds = ents.filter(([,e]) => e?.built).map(([i,e]) => `<div class="entry"><div class="q" style="margin:0">Day ${i}</div><div class="a">${esc(e.built)}</div></div>`).join("");
+  const s = dateOfDay(from), t = dateOfDay(n);
+  const urges = S.urges.filter(u => { const d = new Date(u.t); return d >= s && d < new Date(t.getTime()+864e5); });
+  const trig = {}; urges.forEach(u => (u.triggers||[]).forEach(x => trig[x] = (trig[x]||0)+1));
+  const trigTxt = Object.entries(trig).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `${esc(k)} ×${v}`).join(", ");
+  const resets = S.resets.filter(r => r.day >= from && r.day <= n).length;
+  return `<div class="card">
+    <div class="hh"><h2>Your evidence</h2><em>Days ${from}–${n-1}</em></div>
+    <div class="rstats"><div class="rstat"><div class="n">${done}/${n-from}</div><div class="l">Days done</div></div><div class="rstat"><div class="n">${urges.length}</div><div class="l">Urges logged</div></div><div class="rstat"><div class="n">${resets}</div><div class="l">Resets</div></div></div>
+    <p class="note">${Object.keys(prac).length ? `Practices: <b>${Object.entries(prac).map(([k,v])=>`${k} ${v}`).join(", ")}</b>. ` : ""}${trigTxt ? `Underneath the urges: <b>${trigTxt}</b>.` : ""}</p>
+    ${builds ? `<div class="k" style="margin-top:.8rem">What you built</div>${builds}` : ""}
+    <button class="ghost" style="margin-top:.6rem" id="prevAssess">Read your earlier assessments</button>
+  </div>`;
+}
+document.addEventListener("click", ev => { if (ev.target.id === "prevAssess"){ window._assessOnly = true; TAB = "record"; closeSheet(); render(); } });
+
+/* ---------- journey ---------- */
+function renderJourney(){
+  const cur = currentDay();
+  let cells = "";
+  for (let n = 1; n <= 100; n++){
+    const d = DAYS[n-1], e = S.entries[n], p = phaseOf(n), locked = n > cur && !finished();
+    const cls = ["cell", d.kind, e?.done?"done":"", (!e?.done && n<cur)?"missed":"", n===cur&&!finished()?"today":"", locked?"locked":""].join(" ");
+    cells += `<button class="${cls}" style="--c:${p.color}" data-n="${n}" aria-label="Day ${n}${e?.done?", done":""}${locked?", locked":""}">${n}</button>`;
+  }
+  const byType = {Workout:0, Meditation:0, Breathing:0}; Object.values(S.entries).forEach(e => { if (e.done && e.practice) byType[e.practice]++; });
+  $("#app").innerHTML = `${topbar(`<div class="chip"><b>${streak()}</b></div>`)}
+    <p class="hey">Started ${fmt(parseISO(S.start))}</p>
+    <h1 class="hero">The<br><span>Journey</span></h1>
+    <div class="card"><div class="hh"><h2>100 days</h2><em>${doneCount()} done · Day ${cur}</em></div>
+      <div class="grid">${cells}</div>
+      <div class="legend">${PHASES.map(p=>`<span><i style="background:${p.color}"></i>${p.short}</span>`).join("")}<span>● build</span><span>◆ assess</span></div></div>
+    <div class="card"><div class="hh"><h2>Practices chosen</h2></div>
+      <div class="rstats">${Object.entries(byType).map(([k,v])=>`<div class="rstat"><div class="n">${v}</div><div class="l">${k}</div></div>`).join("")}</div>
+      <div class="rstats" style="margin-top:.45rem"><div class="rstat"><div class="n">${S.urges.length}</div><div class="l">Urges</div></div><div class="rstat"><div class="n">${S.resets.length}</div><div class="l">Resets</div></div><div class="rstat"><div class="n">${Math.round(totalMinutes()/6)/10}h</div><div class="l">Total</div></div></div></div>
+    <div class="card"><div class="hh"><h2>Program</h2></div>
+      <div class="row"><button class="ghost" id="resetBtn">Log a reset</button><button class="ghost" id="startBtn">Change start date</button></div>
+      <p class="note">A reset is information, not a verdict. Logging one restarts the streak and records what happened — you choose whether the program carries on or begins again from Day 1.</p></div>`;
+  document.querySelectorAll(".cell").forEach(c => c.onclick = () => {
+    const n = +c.dataset.n;
+    if (n > cur && !finished()) return toast(`Day ${n} unlocks ${fmt(dateOfDay(n))}`);
+    openDay(n);
+  });
+  $("#resetBtn").onclick = openReset;
+  $("#startBtn").onclick = () => openSheet(`<h2>Change start date</h2><p class="note">Day 1 begins on this date. Your notes stay attached to their day numbers.</p>
+    <input type="date" id="ns" value="${S.start}"><button class="save" id="nsOk">Save</button>`, () => {
+      $("#nsOk").onclick = () => { S.start = $("#ns").value || S.start; save(); closeSheet(); render(); }; });
+}
+function openDay(n){ openSheet(`<div id="sheetDay"></div>`, () => mountDay($("#sheetDay"), n)); }
+
+/* ---------- reset ---------- */
+function openReset(){
+  const cur = currentDay();
+  openSheet(`<h2>Log a reset</h2>
+    <p class="note" style="margin-top:0">It happened. Write down what led to it while it's fresh — that's the useful part. The Day 20 and Day 70 assessments ask exactly this.</p>
+    <div class="field"><label for="rnote">What was going on beforehand?</label><textarea id="rnote" placeholder="Time, place, mood, what you were doing, what you told yourself…"></textarea></div>
+    <div class="field"><label>Then what?</label><div class="seg"><button aria-pressed="true" data-m="keep">Keep going · Day ${cur}</button><button aria-pressed="false" data-m="restart">Restart at Day 1</button></div>
+      <div class="hint" style="margin-top:.5rem">Keeping going preserves every practice day you've done. The streak restarts either way.</div></div>
+    <button class="save" id="rOk">Log it</button>`, () => {
+    let mode = "keep";
+    document.querySelectorAll("#sheetBody [data-m]").forEach(c => c.onclick = () => { mode = c.dataset.m; document.querySelectorAll("#sheetBody [data-m]").forEach(x => x.setAttribute("aria-pressed", x===c)); });
+    $("#rOk").onclick = () => {
+      S.resets.push({date: todayISO(), t: new Date().toISOString(), day: cur, note: $("#rnote").value, mode});
+      if (mode === "restart"){ S.archive = (S.archive||[]).concat([{start:S.start, entries:S.entries, endedOn:todayISO()}]); S.entries = {}; S.start = todayISO(); }
+      save(); closeSheet(); TAB = "today"; render(); toast(mode==="restart" ? "Day 1 again. Old notes are kept in the backup." : "Logged. Streak restarts — the program carries on.");
+    };
+  });
+}
+
+/* ---------- urge ---------- */
+function openUrge(){
+  openSheet(`<h2>Urge, right now</h2>
+    <p class="note" style="margin-top:0">Don't argue with it. Don't engage the negotiation. Notice it, name it, then move it — breathe, or get up and train.</p>
+    <div class="field"><label>How strong?</label><div class="seg" id="uScale">${[1,2,3,4,5].map(i=>`<button data-v="${i}" aria-pressed="false">${i}</button>`).join("")}</div></div>
+    <div class="field"><label>What's underneath it?</label><div class="pills" id="uTrig">${TRIGGERS.map(t=>`<button class="pill" data-v="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("")}</div></div>
+    <div class="field"><label for="uNote">Anything else? <span style="color:var(--dim);font-weight:400">(optional)</span></label><input id="uNote" placeholder="Where you are, what you were about to do…"></div>
+    <button class="save" id="uBreathe">Log it &amp; breathe 4·4·6</button>
+    <button class="save idle" id="uLog" style="margin-top:.5rem">Just log it</button>`, () => {
+    const u = {t:new Date().toISOString(), intensity:0, triggers:[]};
+    document.querySelectorAll("#uScale button").forEach(b => b.onclick = () => { u.intensity = +b.dataset.v; document.querySelectorAll("#uScale button").forEach(x => x.setAttribute("aria-pressed", x===b)); });
+    document.querySelectorAll("#uTrig .pill").forEach(b => b.onclick = () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); u.triggers = on ? [...u.triggers, b.dataset.v] : u.triggers.filter(x => x !== b.dataset.v); });
+    const commit = () => { u.note = $("#uNote").value; S.urges.push(u); save(); closeSheet(); };
+    $("#uLog").onclick = () => { commit(); toast("Logged. It will pass."); render(); };
+    $("#uBreathe").onclick = () => { commit(); BREATH.pat = "446"; TAB = "breathe"; render(); startBreath(); };
+  });
+}
+
+/* ---------- breathe ---------- */
+const PATTERNS = {
+  "446": {name:"4 · 4 · 6", sub:"The book's daily calm", steps:[["Inhale",4,1],["Hold",4,1],["Exhale",6,.55]], cue:"In through the nose for four. Hold for four. Out through the mouth for six."},
+  "555": {name:"5 · 5 · 5", sub:"Power Phase variation", steps:[["Inhale",5,1],["Hold",5,1],["Exhale",5,.55]], cue:"Even, square breathing. Same stillness, different doorway."},
+  "dantian": {name:"Lower Dantian", sub:"10–20 min · the one to master", steps:[["Belly in",5,1],["Settle",7,.62]], cue:"Slow, quiet breath through the nose. Belly expands, chest barely moves. Rest your attention two or three inches below the navel.", end:"Seal it: rub your palms warm, place them over your lower abdomen, nine small circles clockwise, then nine counter-clockwise."},
+  "fire": {name:"Fire breaths", sub:"For energy, not calm", steps:[["Fast nose breaths",30,.8],["Deep inhale",4,1],["Sharp exhale",2,.55]], cue:"As fast as you can through the nose for thirty seconds, then one deep inhale through the mouth and a sharp exhale."},
+  "sit": {name:"Silent sit", sub:"Meditation timer · logs as meditation", type:"Meditation", steps:[["Minute",60,.75]], cue:"Sit upright. Breathe naturally. Let thoughts come and go without chasing them. When the mind wanders, bring it back — that's the practice. A soft buzz marks each minute."},
+};
+const BREATH = {pat:"446", running:false, timer:null, tick:null, started:0, cycles:0};
+const RING_C = 2 * Math.PI * 46;
+function renderBreathe(){
+  const P = PATTERNS[BREATH.pat];
+  $("#app").innerHTML = `${topbar(`<button class="chip urge" id="urge2">⚡ Urge</button>`)}
+    <p class="hey">Move the energy, don't fight it</p>
+    <h1 class="hero"><span>Breathe</span></h1>
+    <div class="bwrap"><div class="borb" id="orb"></div>
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#1d261d" stroke-width="3"/>
+      <circle id="ring" cx="50" cy="50" r="46" fill="none" stroke="var(--lime)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${RING_C}" stroke-dashoffset="${RING_C}"/></svg>
+      <div class="bmid"><div class="bnum" id="bnum">${P.steps[0][1]}</div><div class="blab" id="blab">Ready</div></div></div>
+    <div class="bclock" id="bClock">0:00 · 0 cycles</div>
+    <p class="bcue">${esc(P.cue)}</p>
+    <button class="save" id="bGo">${BREATH.running ? "Stop" : "Start"}</button>
+    <div class="pats" style="margin-top:.8rem">${Object.entries(PATTERNS).map(([k,v])=>`<button class="pat" data-k="${k}" aria-pressed="${k===BREATH.pat}"><b>${v.name}</b><span>${v.sub}</span></button>`).join("")}</div>`;
+  document.querySelectorAll(".pat").forEach(b => b.onclick = () => { stopBreath(); BREATH.pat = b.dataset.k; renderBreathe(); });
+  $("#bGo").onclick = () => BREATH.running ? stopBreath(true) : startBreath();
+  $("#urge2").onclick = openUrge;
+}
+function startBreath(){
+  const P = PATTERNS[BREATH.pat]; BREATH.running = true; BREATH.started = Date.now(); BREATH.cycles = 0;
+  $("#bGo").textContent = "Stop"; $("#bGo").classList.add("idle");
+  let i = 0, left = 0;
+  const orb = $("#orb"), ring = $("#ring");
+  const step = () => {
+    if (!BREATH.running) return;
+    const [label, secs, scale] = P.steps[i];
+    orb.style.transitionDuration = secs + "s"; orb.style.transform = `scale(${scale})`;
+    ring.style.transitionDuration = "0s"; ring.style.strokeDashoffset = RING_C; ring.getBoundingClientRect();
+    ring.style.transitionDuration = secs + "s"; ring.style.strokeDashoffset = 0;
+    left = secs; $("#bnum").textContent = left; $("#blab").textContent = label;
+    if (navigator.vibrate) navigator.vibrate(20);
+    BREATH.timer = setTimeout(() => { i = (i + 1) % P.steps.length; if (i === 0) BREATH.cycles++; step(); }, secs * 1000);
+  };
+  BREATH.tick = setInterval(() => {
+    left = Math.max(1, left - 1); const b = $("#bnum"); if (b) b.textContent = left;
+    const el = Math.floor((Date.now() - BREATH.started)/1000);
+    const c = $("#bClock"); if (c) c.textContent = `${Math.floor(el/60)}:${String(el%60).padStart(2,"0")} · ${BREATH.cycles} cycle${BREATH.cycles===1?"":"s"}`;
+  }, 1000);
+  step();
+}
+function stopBreath(user){
+  if (!BREATH.running) return;
+  BREATH.running = false; clearTimeout(BREATH.timer); clearInterval(BREATH.tick);
+  const mins = Math.round((Date.now() - BREATH.started) / 60000);
+  const orb = $("#orb");
+  if (orb){ orb.style.transitionDuration = "1s"; orb.style.transform = "scale(.55)"; const r = $("#ring"); r.style.transitionDuration = ".4s"; r.style.strokeDashoffset = RING_C; $("#blab").textContent = "Ready"; $("#bGo").textContent = "Start"; $("#bGo").classList.remove("idle"); }
+  const P = PATTERNS[BREATH.pat], type = P.type || "Breathing";
+  if (user && P.end) toast(P.end);
+  if (!user || mins < 1) return;
+  // every finished session counts toward your hours
+  const ses = {t:new Date().toISOString(), day:currentDay(), type, minutes:mins, note:P.name};
+  S.sessions.push(ses); save();
+  const n = currentDay(), d = DAYS[n-1], e = entry(n);
+  setTimeout(() => {
+    if (d.kind === "practice" && !e.done)
+      toast(`${mins} min of ${type.toLowerCase()} logged. Count it as Day ${n}?`, "Yes", () => {
+        S.sessions = S.sessions.filter(s => s !== ses); e.practice = type; e.minutes = mins; save(); go("today"); openDay(n); });
+    else toast(`${mins} min of ${type.toLowerCase()} logged`);
+  }, P.end ? 2600 : 0);
+}
+
+/* ---------- library ---------- */
+function renderLibrary(){
+  const items = [
+    ...LIB.phases.map((p,i) => ({k:"phase"+i, t:p.name, s:`What to expect · Days ${p.range[0]}–${p.range[1]}`, b:p.blocks, c:PHASES[i].color})),
+    {k:"breath", t:"Breathwork & Lower Dantian", s:"Four daily exercises + the one to master", b:LIB.breath, ic:"🫁"},
+    {k:"orbit", t:"The Microcosmic Orbit", s:"Step by step, with the safer beginner version", b:LIB.orbit, ic:"🪐"},
+    {k:"drains", t:"Energy drains to avoid", s:"Scrolling, porn, approval, sleep, structure, rumination", b:LIB.drains, ic:"🔋"},
+  ];
+  $("#app").innerHTML = `${topbar()}
+    <p class="hey">Reference</p><h1 class="hero">The<br><span>Library</span></h1>
+    ${items.map(x=>`<button class="lib" data-k="${x.k}"><div class="ic">${x.ic || `<i style="background:${x.c}"></i>`}</div><div><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div><span class="go">›</span></button>`).join("")}`;
+  document.querySelectorAll(".lib").forEach(b => b.onclick = () => {
+    const x = items.find(i => i.k === b.dataset.k);
+    openSheet(`<h2>${esc(x.t)}</h2><div class="reading" style="margin-top:.6rem">${renderBlocks(x.b)}</div>`);
+  });
+}
+
+/* ---------- record ---------- */
+const hasText = e => Object.values(e.answers||{}).some(v => v?.trim()) || Object.values(e.steps||{}).some(v => v?.trim()) || e.built;
+function renderRecord(){
+  const list = []; for (let n = 1; n <= 100; n++){ const e = S.entries[n]; if (e && (e.done || hasText(e))) list.push(n); }
+  if (window._assessOnly){ window._rview = "assess"; window._assessOnly = false; }
+  const view = window._rview || "days";
+  const shown = view === "assess" ? list.filter(n => DAYS[n-1].kind === "assess") : list;
+  const tm = typeMinutes();
+  let body;
+  if (view === "checkins") body = S.checkins.length ? S.checkins.slice().reverse().map(checkinEntry).join("") : `<p class="note" style="margin:0">No check-ins yet. Tap <b>✓ Check in</b> on Today whenever you want to record where you're at.</p>`;
+  else if (view === "time") body = `<div class="rstats" style="grid-template-columns:repeat(2,1fr);margin-bottom:.6rem">${TYPES.map(t=>`<div class="rstat"><div class="n">${hrs(tm[t])}</div><div class="l">${TICON[t]} ${t}</div></div>`).join("")}</div>` + timeLog();
+  else body = shown.length ? shown.map(recordEntry).join("") : `<p class="note" style="margin:0">Nothing written yet. The record fills as you answer each day's questions.</p>`;
+  $("#app").innerHTML = `${topbar()}
+    <p class="hey">Your words, in order</p><h1 class="hero">The<br><span>Record</span></h1>
+    <div class="rstats" style="grid-template-columns:repeat(4,1fr);margin-bottom:.6rem"><div class="rstat"><div class="n">${doneCount()}</div><div class="l">Days</div></div><div class="rstat"><div class="n">${S.checkins.length}</div><div class="l">Check-ins</div></div><div class="rstat"><div class="n">${hrs(totalMinutes())}</div><div class="l">Practice</div></div><div class="rstat"><div class="n">${S.urges.length}</div><div class="l">Urges</div></div></div>
+    <div class="seg" style="margin-bottom:.6rem">${[["days","Days"],["assess","Assess"],["checkins","Check-ins"],["time","Time"]].map(([k,l])=>`<button data-v="${k}" aria-pressed="${view===k}">${l}</button>`).join("")}</div>
+    <div class="card">${body}</div>
+    ${S.resets.length ? `<div class="card"><div class="hh"><h2>Resets</h2><em>${S.resets.length}</em></div>${S.resets.map(r=>`<div class="entry" style="--c:var(--warn)"><div class="eh"><b>Day ${r.day}</b><span>${r.mode==="restart"?"RESTARTED":"KEPT GOING"}</span></div><div class="q">${fmt(parseISO(r.date))}</div><div class="a">${esc(r.note||"—")}</div></div>`).join("")}</div>` : ""}
+    <div class="card"><div class="hh"><h2>Your data</h2></div>
+      <button class="save" id="exMd" style="margin-top:0">Export journal (.md)</button>
+      <div class="row" style="margin-top:.6rem"><button class="ghost" id="exJson">Back up</button><button class="ghost" id="imJson">Restore</button><span class="spacer"></span><button class="ghost" id="wipe" style="color:var(--down);border-color:#3a2323">Erase</button></div>
+      <p class="note">The journal export is Markdown, ready for your Obsidian vault. Back up now and then — this data lives only in this browser.</p></div>`;
+  document.querySelectorAll(".seg [data-v]").forEach(b => b.onclick = () => { window._rview = b.dataset.v; renderRecord(); });
+  $("#exMd").onclick = exportMd; $("#exJson").onclick = exportJson; $("#imJson").onclick = importBackup;
+  document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openDay(+b.dataset.open));
+  $("#wipe").onclick = () => openSheet(`<h2>Erase everything?</h2><p class="note" style="margin-top:0">This deletes your start date, every note, urge and reset from this device. It can't be undone — back up first if you might want it.</p>
+    <button class="save warn" id="wOk">Erase</button>`, () => { $("#wOk").onclick = () => { localStorage.removeItem(KEY); S = load(); closeSheet(); render(); }; });
+}
+const when = t => new Date(t).toLocaleString(undefined, {weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
+function checkinEntry(c){
+  const bits = [c.energy ? `Energy ${c.energy}/5` : "", c.focus ? `Focus ${c.focus}/5` : "", c.urge !== undefined ? `Urge ${c.urge}/5` : ""].filter(Boolean).join(" · ");
+  return `<div class="entry" style="--c:var(--lime)"><div class="eh"><b>${when(c.t)}</b><span>DAY ${c.day}</span></div>
+    ${bits ? `<div class="q">${bits}${c.moods?.length ? ` · ${esc(c.moods.join(", "))}` : ""}</div>` : (c.moods?.length ? `<div class="q">${esc(c.moods.join(", "))}</div>` : "")}
+    ${c.note?.trim() ? `<div class="a">${esc(c.note)}</div>` : ""}</div>`;
+}
+function timeLog(){
+  const rows = [];
+  for (const [n,e] of Object.entries(S.entries)){
+    if (!e.done) continue; const k = DAYS[n-1].kind;
+    if (k === "practice" && e.practice) rows.push({t:e.doneAt, type:e.practice, minutes:e.minutes, note:`Day ${n} practice`});
+    if (k === "build") rows.push({t:e.doneAt, type:"Building", minutes:e.minutes, note:e.built || `Day ${n} build`});
+  }
+  S.sessions.forEach(s => rows.push(s));
+  rows.sort((a,b) => (b.t||"").localeCompare(a.t||""));
+  if (!rows.length) return `<p class="note" style="margin:0">No time logged yet.</p>`;
+  return rows.map(r => `<div class="entry"><div class="eh"><b>${TICON[r.type]||""} ${esc(r.type)} · ${r.minutes||0} min</b><span>${r.t ? new Date(r.t).toLocaleDateString(undefined,{day:"numeric",month:"short"}) : ""}</span></div>${r.note ? `<div class="q">${esc(r.note)}</div>` : ""}</div>`).join("");
+}
+function recordEntry(n){
+  const d = DAYS[n-1], e = S.entries[n], p = phaseOf(n);
+  const notice = d.prompts.length ? d.prompts : ["What did you notice today?"];
+  let qa = "";
+  d.steps.forEach((s,i) => { if (e.steps?.[i]?.trim()) qa += `<div class="q">${esc(s.label)}</div><div class="a">${esc(e.steps[i])}</div>`; });
+  if (e.built) qa += `<div class="q">Built</div><div class="a">${esc(e.built)}</div>`;
+  notice.forEach((q,i) => { if (e.answers?.[i]?.trim()) qa += `<div class="q">${esc(q)}</div><div class="a">${esc(e.answers[i])}</div>`; });
+  const tag = [e.practice || KSHORT[d.kind], e.done && e.minutes ? e.minutes+" MIN" : "", e.done ? "" : "OPEN"].filter(Boolean).join(" · ").toUpperCase();
+  return `<div class="entry" style="--c:${p.color}"><button class="eh" data-open="${n}"><b>Day ${n}</b><span>${esc(tag)}</span></button>${qa}</div>`;
+}
+
+/* ---------- export / import ---------- */
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function exportMd(){
+  let md = `# (C) 100 Days of Power — Journal\n\nStarted ${S.start} · exported ${todayISO()} · ${doneCount()} of 100 days done\n`;
+  let lastPhase = null;
+  for (let n = 1; n <= 100; n++){
+    const e = S.entries[n]; if (!e || !(e.done || hasText(e))) continue;
+    const d = DAYS[n-1], p = phaseOf(n);
+    if (p !== lastPhase){ md += `\n## ${p.name} (Days ${p.from}–${p.to})\n`; lastPhase = p; }
+    md += `\n### Day ${n} — ${KIND[d.kind]}${e.done?"":" (open)"}\n`;
+    const meta = [e.practice, e.done && e.minutes ? `${e.minutes} min` : "", e.doneAt ? iso(new Date(e.doneAt)) : ""].filter(Boolean);
+    if (meta.length) md += `_${meta.join(" · ")}_\n`;
+    if (e.built) md += `\n**Built:** ${e.built}\n`;
+    d.steps.forEach((s,i) => { if (e.steps?.[i]?.trim()) md += `\n**${s.label}**\n${e.steps[i].trim()}\n`; });
+    (d.prompts.length ? d.prompts : ["What did you notice today?"]).forEach((q,i) => { if (e.answers?.[i]?.trim()) md += `\n**${q}**\n${e.answers[i].trim()}\n`; });
+  }
+  const tm = typeMinutes();
+  md += `\n## Time in the practice\n\n${TYPES.map(t => `- ${t}: ${hrs(tm[t])}`).join("\n")}\n`;
+  if (S.checkins.length){ md += `\n## Check-ins (${S.checkins.length})\n`; S.checkins.forEach(c => md += `\n- **${c.t.slice(0,16).replace("T"," ")}** (Day ${c.day}) — energy ${c.energy??"–"}, focus ${c.focus??"–"}, urge ${c.urge??"–"}${c.moods?.length?`, ${c.moods.join(", ")}`:""}${c.note?.trim()?`: ${c.note.trim().replace(/\n/g," ")}`:""}`); md += "\n"; }
+  if (S.sessions.length){ md += `\n## Extra sessions\n`; S.sessions.forEach(s => md += `\n- ${s.t.slice(0,10)} · ${s.type} · ${s.minutes} min${s.note?` — ${s.note}`:""}`); md += "\n"; }
+  if (S.urges.length){ md += `\n## Urge log\n\n| When | Strength | Underneath | Note |\n|---|---|---|---|\n`; S.urges.forEach(u => md += `| ${u.t.slice(0,16).replace("T"," ")} | ${u.intensity||"–"} | ${(u.triggers||[]).join(", ")} | ${(u.note||"").replace(/\|/g,"/")} |\n`); }
+  if (S.resets.length){ md += `\n## Resets\n`; S.resets.forEach(r => md += `\n- **${r.date}** (Day ${r.day}, ${r.mode==="restart"?"restarted":"kept going"}): ${r.note||"—"}`); md += "\n"; }
+  download(`(C) 100 Days of Power - Journal ${todayISO()}.md`, md, "text/markdown");
+}
+function exportJson(){ download(`100-days-backup-${todayISO()}.json`, JSON.stringify(S, null, 2), "application/json"); }
+function importBackup(){
+  const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json";
+  i.onchange = async () => { try{ const d = JSON.parse(await i.files[0].text()); if (!("entries" in d)) throw 0; S = Object.assign(BLANK(), d); save(); render(); toast("Restored."); } catch(e){ toast("That file isn't a 100 Days backup."); } };
+  i.click();
+}
+
+/* ---------- sheet ---------- */
+function openSheet(html, after){ const s = $("#sheet"); $("#sheetBody").innerHTML = html; s.classList.add("open"); document.body.style.overflow = "hidden"; s.querySelector(".panel").scrollTop = 0; after && after(); }
+function closeSheet(){ $("#sheet").classList.remove("open"); document.body.style.overflow = ""; }
+document.addEventListener("click", ev => { if (ev.target.closest("[data-close]")) closeSheet(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeSheet(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && TAB === "today" && !$("#sheet").classList.contains("open")) render(); });
+
+render();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
